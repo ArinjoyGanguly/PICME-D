@@ -6,6 +6,7 @@ import { PRESCRIPTION_VIDEO_URL } from '../config/media';
 import { DEMO_PRESCRIPTIONS } from '../data/picmedData';
 import { DigitalPrescriptionCard } from './DigitalPrescriptionCard';
 import { ClipboardAndPen3D } from './ClipboardAndPen3D';
+import { PrescriptionTextCursor } from './PrescriptionTextCursor';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -86,7 +87,7 @@ export function HeroTransformation() {
       opening.fromTo(
         giantTitleRef.current,
         { clipPath: 'inset(0% 0% 100% 0%)', y: 26, opacity: 0 },
-        { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, duration: 0.95 },
+        { clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1, duration: 0.95, clearProps: 'clipPath' },
         0.06
       );
 
@@ -665,7 +666,7 @@ export function HeroTransformation() {
 
   return (
     <section id="top" ref={sectionRef} className="home-int">
-      <div ref={pinRef} className="hero-pin-wrapper">
+      <div ref={pinRef} className={`hero-pin-wrapper ${reducedMotion ? 'hero-pin-wrapper--reduced' : ''}`.trim()}>
         {/* Subtle atmospheric texture motion */}
         {!reducedMotion && (
           <video
@@ -681,62 +682,64 @@ export function HeroTransformation() {
         <div ref={vignetteRef} className="hero-vignette" aria-hidden="true" />
 
         {/* Chapter 1: Monolith-scale intro */}
-        <div ref={introRef} className="hero-chapter-intro">
-          <h1 ref={giantTitleRef} className="hero-giant-title">picmed</h1>
-          <div className="hero-intro-bottom">
-            <div ref={microCaptionRef} className="hero-micro-caption">
-              PICMED, Handwritten Prescription Clarity — From Confusing Ink to Organized Schedule
-            </div>
-            <div ref={keepScrollingRef} className="hero-keep-scrolling">
-              <span>Keep scrolling</span>
-              <ArrowDown size={13} strokeWidth={2} className="hero-scroll-arrow" />
+        {!reducedMotion && (
+          <div ref={introRef} className="hero-chapter-intro">
+            <PrescriptionTextCursor
+              text="PICME-D"
+              titleRef={giantTitleRef}
+              size={84}
+              inertia={0.5}
+              turbulence={0.5}
+              fadeDelayMs={1000}
+              fadeDurationMs={1500}
+              clickPuff
+              intro
+              reducedMotion={reducedMotion}
+            />
+            <div className="hero-intro-bottom">
+              <div ref={microCaptionRef} className="hero-micro-caption">
+                PICME-D, Handwritten Prescription Clarity — From Confusing Ink to Organized Schedule
+              </div>
+              <div ref={keepScrollingRef} className="hero-keep-scrolling">
+                <span>Keep scrolling</span>
+                <ArrowDown size={13} strokeWidth={2} className="hero-scroll-arrow" />
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Chapter 2: Editorial statement + Sidenote */}
-        <div ref={ch2Ref} className="hero-chapter-overlay" aria-hidden={activeStage !== 2}>
-          <div className="hero-chapter-card-left">
-            <div className="hero-tag">The Problem</div>
-            <div className="hero-editorial-copy">
-              Prescriptions were written for <em>clinic speed</em>—not for patients reading
-              dosages at the kitchen table.
+        {/* Chapter 2: Editorial statement */}
+        {!reducedMotion && (
+          <div ref={ch2Ref} className="hero-chapter-overlay" aria-hidden={activeStage !== 2}>
+            <div className="hero-chapter-card-left">
+              <div className="hero-tag">The Problem</div>
+              <div className="hero-editorial-copy">
+                Prescriptions were written for <em>clinic speed</em>—not for patients reading
+                dosages at the kitchen table.
+              </div>
             </div>
           </div>
-          <aside className="sidenote-box sidenote-box--right">
-            <div className="sidenote-head">
-              <span>Sidenote</span>
-              <span className="sidenote-dot" />
-            </div>
-            <div className="sidenote-text">
-              Rushed cursive, Latin shorthand like p.c. and q.h.s., and cramped pill counts leave
-              people guessing at home.
-            </div>
-          </aside>
-        </div>
+        )}
 
-        {/* Chapter 3: Shift editorial statement + Sidenote */}
-        <div ref={ch3Ref} className="hero-chapter-overlay" aria-hidden={activeStage !== 3}>
-          <div className="hero-chapter-card-right">
-            <div className="hero-tag">The Shift</div>
-            <div className="hero-editorial-copy">
-              Every line of messy ink resolved into <em>morning, afternoon, and night</em> clarity.
+        {/* Chapter 3: Shift editorial statement */}
+        {!reducedMotion && (
+          <div ref={ch3Ref} className="hero-chapter-overlay" aria-hidden={activeStage !== 3}>
+            <div className="hero-chapter-card-right">
+              <div className="hero-tag">The Shift</div>
+              <div className="hero-editorial-copy">
+                Every line of messy ink resolved into <em>morning, afternoon, and night</em> clarity.
+              </div>
             </div>
           </div>
-          <aside className="sidenote-box">
-            <div className="sidenote-head">
-              <span>Sidenote</span>
-              <span className="sidenote-dot" />
-            </div>
-            <div className="sidenote-text">
-              Medicine name, pills per dose, treatment duration, and total tablets—organized before
-              your first dose.
-            </div>
-          </aside>
-        </div>
+        )}
 
         {/* Chapter 4: Monolith-inspired giant stacked background display */}
-        <div ref={ch4TitleRef} className="hero-chapter-finale-title" aria-hidden="true">
+        <div
+          ref={ch4TitleRef}
+          className="hero-chapter-finale-title"
+          style={reducedMotion ? { opacity: 1 } : undefined}
+          aria-hidden="true"
+        >
           <h2 className="hero-finale-h2">
             from
             <br />

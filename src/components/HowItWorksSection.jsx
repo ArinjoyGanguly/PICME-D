@@ -16,25 +16,34 @@ export function HowItWorksSection() {
           </span>
         </div>
 
-        <div className="steps-grid reveal-stagger-grid">
-          {HOW_IT_WORKS_STEPS.map((step, idx) => {
-            const Icon = ICONS[idx] || Camera;
-            return (
-              <article key={step.number} className="step-card reveal-stagger">
-                <div>
-                  <div className="step-top">
-                    <span className="step-number">{step.number}</span>
-                    <span className="step-icon" aria-hidden="true">
-                      <Icon size={17} strokeWidth={1.7} />
-                    </span>
+        <div className="steps-glass-stage">
+          <div className="glass-backdrop-shapes" aria-hidden="true">
+            <span className="glass-orb glass-orb--sphere-tl" />
+            <span className="glass-orb glass-orb--glow-mid" />
+            <span className="glass-orb glass-orb--disc-bl" />
+            <span className="glass-orb glass-orb--sphere-tr" />
+          </div>
+
+          <div className="steps-grid reveal-stagger-grid">
+            {HOW_IT_WORKS_STEPS.map((step, idx) => {
+              const Icon = ICONS[idx] || Camera;
+              return (
+                <article key={step.number} className="step-card reveal-stagger">
+                  <div>
+                    <div className="step-top">
+                      <span className="step-number">{step.number}</span>
+                      <span className="step-icon" aria-hidden="true">
+                        <Icon size={17} strokeWidth={1.7} />
+                      </span>
+                    </div>
+                    <h3 className="step-title">{step.title}</h3>
+                    <p className="step-summary">{step.summary}</p>
                   </div>
-                  <h3 className="step-title">{step.title}</h3>
-                  <p className="step-summary">{step.summary}</p>
-                </div>
-                <div className="step-foot">{step.detail}</div>
-              </article>
-            );
-          })}
+                  <div className="step-foot">{step.detail}</div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

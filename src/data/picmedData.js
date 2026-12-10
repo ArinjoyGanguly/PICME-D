@@ -111,7 +111,7 @@ export const HOW_IT_WORKS_STEPS = [
     number: '02',
     title: 'Understand the medicine information',
     summary:
-      'PicMed decodes rushed handwriting, Latin shorthand, and numeric dosing patterns into plain, unambiguous language.',
+      'PicMe-D decodes rushed handwriting, Latin shorthand, and numeric dosing patterns into plain, unambiguous language.',
     detail: 'Medicine names, strengths, and frequencies become instantly legible.',
   },
   {
@@ -151,26 +151,5 @@ export const FEATURES = [
     title: 'Transparent schedule cards',
     description:
       'Presents clean, high-contrast schedule cards ready to review alongside your pharmacist without visual clutter.',
-  },
-];
-
-export const EDITORIAL_NOTES = [
-  {
-    quote:
-      '“Standing at the kitchen counter trying to read whether ‘q12h’ meant two pills or one—turning that into Morning and Night changes everything.”',
-    author: 'Maya R.',
-    role: 'Illustrative caregiver perspective',
-  },
-  {
-    quote:
-      '“Patients rarely forget out of carelessness. They hesitate because the ink on the paper never matched the rhythm of their actual day.”',
-    author: 'Dr. Henrik Lind',
-    role: 'Illustrative clinical design advisor',
-  },
-  {
-    quote:
-      '“Having pills per dose, treatment duration, and total tablet count in one calm view removes half the confusion before leaving the counter.”',
-    author: 'Elena K.',
-    role: 'Illustrative patient feedback',
   },
 ];

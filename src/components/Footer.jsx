@@ -19,7 +19,7 @@ export function Footer() {
     <footer id="footer-subscribe" className="pm-footer">
       <div className="footer-grid">
         <div>
-          <div className="footer-title">Follow PicMed Updates</div>
+          <div className="footer-title">Follow PicMe-D Updates</div>
           {submitted ? (
             <div style={{ fontSize: 12, color: 'var(--sage-light)', lineHeight: 1.5, padding: '12px 0' }}>
               THANK YOU. YOU ARE ON THE EARLY ACCESS PREVIEW LIST.
@@ -73,8 +73,7 @@ export function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} PICMED — FROM CONFUSING HANDWRITING TO COMPLETE CLARITY</span>
-        <span>ILLUSTRATIVE DEMO · NOT MEDICAL ADVICE</span>
+        <span>© {new Date().getFullYear()} PICME-D — FROM CONFUSING HANDWRITING TO COMPLETE CLARITY</span>
       </div>
     </footer>
   );

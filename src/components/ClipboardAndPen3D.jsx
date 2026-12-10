@@ -15,7 +15,9 @@ function createRendererAndEnv(container, zIndex) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.position = 'absolute';
   renderer.domElement.style.inset = '0';
   renderer.domElement.style.width = '100%';
@@ -34,19 +36,44 @@ function createRendererAndEnv(container, zIndex) {
 }
 
 function addStudioLights(scene) {
-  scene.add(new THREE.AmbientLight(0xf6f1e6, 0.95));
+  // Subtle royal-blue bounce hemisphere keeps shadowed sides sculpted instead of flat
+  const hemiLight = new THREE.HemisphereLight(0xeef3ff, 0x10285e, 0.58);
+  scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.2);
-  keyLight.position.set(4.5, 6.5, 9);
+  scene.add(new THREE.AmbientLight(0xf2f6ff, 0.2));
+
+  // Primary angled studio key light casting crisp soft shadows across tablet, clip & pen
+  const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.7);
+  keyLight.position.set(-4.2, 5.6, 6.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 22;
+  keyLight.shadow.camera.left = -5.5;
+  keyLight.shadow.camera.right = 5.5;
+  keyLight.shadow.camera.top = 5.5;
+  keyLight.shadow.camera.bottom = -5.5;
+  keyLight.shadow.bias = -0.00035;
+  keyLight.shadow.normalBias = 0.018;
+  keyLight.shadow.radius = 3.2;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xdce6f5, 1.1);
-  rimLight.position.set(-6, 3.5, 4.5);
+  // Luminous royal-blue rim light to separate edges & metallic trim against the dark backdrop
+  const rimLight = new THREE.DirectionalLight(0x7da8ff, 1.9);
+  rimLight.position.set(5.5, 3.2, -3.5);
   scene.add(rimLight);
 
-  const warmFill = new THREE.PointLight(0xffe9c7, 1.35, 24);
-  warmFill.position.set(1.5, -3.2, 5.5);
-  scene.add(warmFill);
+  // Cool lower-left contour fill for bevel & barrel definition
+  const contourFill = new THREE.DirectionalLight(0xb7d0ff, 0.85);
+  contourFill.position.set(-5.5, -2.6, 2.8);
+  scene.add(contourFill);
+
+  // Warm specular accent light for live nib, clip, and lacquer highlights
+  const specularAccent = new THREE.PointLight(0xfff0d4, 1.25, 18, 1.5);
+  specularAccent.position.set(1.8, 1.8, 5.2);
+  scene.add(specularAccent);
+
+  return keyLight;
 }
 
 function createPrescriptionPaperTexture(maxAnisotropy) {
@@ -221,9 +248,9 @@ function makeShadowTex(innerAlpha, midAlpha) {
   c.height = 128;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(64, 64, 6, 64, 64, 62);
-  grad.addColorStop(0, `rgba(17, 18, 16, ${innerAlpha})`);
-  grad.addColorStop(0.5, `rgba(17, 18, 16, ${midAlpha})`);
-  grad.addColorStop(1, 'rgba(17, 18, 16, 0)');
+  grad.addColorStop(0, `rgba(3, 8, 22, ${innerAlpha})`);
+  grad.addColorStop(0.5, `rgba(3, 8, 22, ${midAlpha})`);
+  grad.addColorStop(1, 'rgba(3, 8, 22, 0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
@@ -287,42 +314,74 @@ export function ClipboardAndPen3D({
     clipCtx.renderer.setSize(width, height, false);
     penCtx.renderer.setSize(width, height, false);
 
-    // Contact shadows (desk clipboard shadow + subtle barrel shadow + crisp nib point shadow)
-    const clipShadowTex = makeShadowTex(0.36, 0.15);
+    // Soft ambient backdrop halo + real directional shadow catcher behind the 3D tablet
+    const clipShadowTex = makeShadowTex(0.46, 0.2);
     const clipShadowMat = new THREE.MeshBasicMaterial({
       map: clipShadowTex,
       transparent: true,
       depthWrite: false,
       opacity: 0,
     });
-    const clipShadowGeo = new THREE.PlaneGeometry(3.85, 4.9);
+    const clipShadowGeo = new THREE.PlaneGeometry(4.2, 5.3);
     const clipShadow = new THREE.Mesh(clipShadowGeo, clipShadowMat);
     clipScene.add(clipShadow);
 
-    const penShadowTex = makeShadowTex(0.24, 0.08);
+    const clipDeskShadowGeo = new THREE.PlaneGeometry(14, 14);
+    const clipDeskShadowMat = new THREE.ShadowMaterial({
+      color: 0x020612,
+      opacity: 0.48,
+      transparent: true,
+      depthWrite: false,
+    });
+    const clipDeskShadowPlane = new THREE.Mesh(clipDeskShadowGeo, clipDeskShadowMat);
+    clipDeskShadowPlane.receiveShadow = true;
+    clipScene.add(clipDeskShadowPlane);
+
+    // Real directional 3D pen shadow catcher synced to the clipboard paper plane
+    const penPaperShadowGeo = new THREE.PlaneGeometry(1, 1);
+    const penPaperShadowMat = new THREE.ShadowMaterial({
+      color: 0x061026,
+      opacity: 0.36,
+      transparent: true,
+      depthWrite: false,
+    });
+    const penPaperShadowPlane = new THREE.Mesh(penPaperShadowGeo, penPaperShadowMat);
+    penPaperShadowPlane.receiveShadow = true;
+    penScene.add(penPaperShadowPlane);
+
+    // Subtle soft secondary barrel spread + crisp pinpoint nib contact shadow
+    const penShadowTex = makeShadowTex(0.18, 0.06);
     const penShadowMat = new THREE.MeshBasicMaterial({
       map: penShadowTex,
       transparent: true,
       depthWrite: false,
       opacity: 0,
     });
-    const penShadowGeo = new THREE.PlaneGeometry(1.05, 0.24);
+    const penShadowGeo = new THREE.PlaneGeometry(1.15, 0.28);
     const penShadow = new THREE.Mesh(penShadowGeo, penShadowMat);
     penScene.add(penShadow);
 
-    const nibShadowTex = makeShadowTex(0.46, 0.16);
+    const nibShadowTex = makeShadowTex(0.42, 0.14);
     const nibShadowMat = new THREE.MeshBasicMaterial({
       map: nibShadowTex,
       transparent: true,
       depthWrite: false,
       opacity: 0,
     });
-    const nibShadowGeo = new THREE.PlaneGeometry(0.26, 0.2);
+    const nibShadowGeo = new THREE.PlaneGeometry(0.22, 0.18);
     const nibShadow = new THREE.Mesh(nibShadowGeo, nibShadowMat);
     penScene.add(nibShadow);
 
-    const clipDisposables = [clipShadowGeo, clipShadowMat, clipShadowTex];
+    const clipDisposables = [
+      clipShadowGeo,
+      clipShadowMat,
+      clipShadowTex,
+      clipDeskShadowGeo,
+      clipDeskShadowMat,
+    ];
     const penDisposables = [
+      penPaperShadowGeo,
+      penPaperShadowMat,
       penShadowGeo,
       penShadowMat,
       penShadowTex,
@@ -403,6 +462,8 @@ export function ClipboardAndPen3D({
         let paperMesh = null;
         root.traverse((obj) => {
           if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
             const isPaperObj =
               obj.name.includes('Plane005') ||
               obj.name.includes('Plane.005') ||
@@ -432,11 +493,12 @@ export function ClipboardAndPen3D({
                 m.metalness = 0;
                 m.roughness = 0.96;
                 m.specularIntensity = 0.08;
-                m.envMapIntensity = 0.14;
+                m.envMapIntensity = 0.12;
               } else {
-                m.envMapIntensity = 1.05;
+                m.envMapIntensity = 1.25;
               }
-              m.transparent = true;
+              m.transparent = false;
+              m.depthWrite = true;
               m.opacity = 1;
               m.needsUpdate = true;
               clipboardMaterials.push(m);
@@ -481,17 +543,20 @@ export function ClipboardAndPen3D({
         let chromeMesh = null;
         root.traverse((obj) => {
           if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
             if (obj.name.toLowerCase().includes('chrome')) chromeMesh = obj;
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             mats.forEach((m) => {
               if (!m) return;
-              m.envMapIntensity = 1.35;
-              m.transparent = true;
+              m.envMapIntensity = 1.55;
+              m.transparent = false;
+              m.depthWrite = true;
               m.opacity = 1;
               if (m.name === 'Chrome') {
                 m.metalness = 1.0;
-                m.roughness = 0.14;
-                m.color.setHex(0xe3c88d);
+                m.roughness = 0.12;
+                m.color.setHex(0xe8cf96);
               }
               m.needsUpdate = true;
               penMaterials.push(m);
@@ -653,16 +718,22 @@ export function ClipboardAndPen3D({
       clipboardPivot.rotation.set(smoothClip.rx, smoothClip.ry, smoothClip.rz);
       clipboardPivot.updateMatrixWorld(true);
 
+      const clipFade = smoothClip.opacity < 0.995;
       clipboardMaterials.forEach((m) => {
+        m.transparent = clipFade;
         m.opacity = smoothClip.opacity;
       });
 
       const clipProx = Math.max(0, 1 - Math.max(0, smoothClip.z) / 2.2);
       clipShadow.visible = clipboardPivot.visible && smoothClip.opacity > 0.05;
-      clipShadow.position.set(smoothClip.x + 0.14, smoothClip.y - 0.14, smoothClip.z - 0.28);
+      clipShadow.position.set(smoothClip.x + 0.18, smoothClip.y - 0.22, smoothClip.z - 0.34);
       clipShadow.rotation.z = smoothClip.rz;
       clipShadow.scale.setScalar(responsiveScale * (1 + Math.max(0, smoothClip.z) * 0.15));
-      clipShadowMat.opacity = smoothClip.opacity * clipProx * 0.85;
+      clipShadowMat.opacity = smoothClip.opacity * clipProx * 0.92;
+
+      clipDeskShadowPlane.visible = clipboardPivot.visible && smoothClip.opacity > 0.05;
+      clipDeskShadowPlane.position.set(smoothClip.x, smoothClip.y, smoothClip.z - 0.32);
+      clipDeskShadowMat.opacity = smoothClip.opacity * clipProx * 0.48;
 
       // Sync HTML/SVG paper & scanning overlay to exact 3D clipboard front paper plane
       if (overlayRef && overlayRef.current) {
@@ -724,7 +795,9 @@ export function ClipboardAndPen3D({
       penNibAnchor.position.set(smoothPen.x, smoothPen.y, smoothPen.z);
       penPivot.rotation.set(smoothPen.rx, smoothPen.ry, smoothPen.rz);
 
+      const penFade = smoothPen.opacity < 0.995;
       penMaterials.forEach((m) => {
+        m.transparent = penFade;
         m.opacity = smoothPen.opacity;
       });
 
@@ -737,20 +810,35 @@ export function ClipboardAndPen3D({
         const nibProx = Math.max(0, 1 - heightAbovePaper / 0.45);
         const shadowPlaneZ = smoothClip.z + paperInfo.frontZ * responsiveScale + 0.008;
 
-        // Soft angled barrel shadow
+        // Sync real directional shadow-catching plane to the 3D clipboard paper plane
+        const paperPlaneWorld = tmpLocal
+          .set(paperInfo.cx, paperInfo.cy, paperInfo.frontZ + 0.002)
+          .applyMatrix4(clipboardPivot.matrixWorld);
+        penPaperShadowPlane.visible = true;
+        penPaperShadowPlane.position.copy(paperPlaneWorld);
+        penPaperShadowPlane.quaternion.copy(clipboardPivot.quaternion);
+        penPaperShadowPlane.scale.set(
+          paperInfo.width * responsiveScale,
+          paperInfo.height * responsiveScale,
+          1
+        );
+        penPaperShadowMat.opacity = smoothPen.opacity * smoothClip.opacity * 0.38;
+
+        // Subtle soft secondary barrel spread aligned with key light direction (from upper-left)
         penShadow.visible = penProx > 0.04;
-        penShadow.position.set(smoothPen.x + 0.28, smoothPen.y + 0.36, shadowPlaneZ);
+        penShadow.position.set(smoothPen.x + 0.26, smoothPen.y - 0.18, shadowPlaneZ);
         penShadow.rotation.set(smoothClip.rx, smoothClip.ry, smoothPen.rz + 1.05);
         penShadow.scale.setScalar(responsiveScale * (1 + heightAbovePaper * 0.45));
-        penShadowMat.opacity = smoothPen.opacity * penProx * smoothClip.opacity * 0.52;
+        penShadowMat.opacity = smoothPen.opacity * penProx * smoothClip.opacity * 0.28;
 
         // Crisp pinpoint contact shadow directly underneath the nib tip
         nibShadow.visible = nibProx > 0.04;
-        nibShadow.position.set(smoothPen.x + 0.016, smoothPen.y - 0.012, shadowPlaneZ + 0.001);
+        nibShadow.position.set(smoothPen.x + 0.018, smoothPen.y - 0.014, shadowPlaneZ + 0.001);
         nibShadow.rotation.set(smoothClip.rx, smoothClip.ry, smoothClip.rz);
-        nibShadow.scale.setScalar(responsiveScale * (1 + heightAbovePaper * 1.4));
-        nibShadowMat.opacity = smoothPen.opacity * nibProx * smoothClip.opacity * 0.85;
+        nibShadow.scale.setScalar(responsiveScale * (1 + heightAbovePaper * 1.3));
+        nibShadowMat.opacity = smoothPen.opacity * nibProx * smoothClip.opacity * 0.72;
       } else {
+        penPaperShadowPlane.visible = false;
         penShadow.visible = false;
         nibShadow.visible = false;
       }

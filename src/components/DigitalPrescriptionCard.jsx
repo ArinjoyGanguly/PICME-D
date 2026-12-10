@@ -19,7 +19,6 @@ export function DigitalPrescriptionCard({ prescription, className = '' }) {
           <CheckCircle2 size={13} strokeWidth={2.2} />
           Organized Schedule
         </span>
-        <span className="rx-disclaimer">Illustrative demo · Not medical advice</span>
       </div>
 
       <div className="rx-med-head rx-anim-head">

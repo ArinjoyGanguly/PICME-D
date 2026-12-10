@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowRight } from 'lucide-react';
 import { DEMO_PRESCRIPTIONS } from '../data/picmedData';
 import { DigitalPrescriptionCard } from './DigitalPrescriptionCard';
 
@@ -18,12 +17,12 @@ export function SolutionSection() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !rightStackRef.current) return;
 
-    const slip = rightStackRef.current.querySelector('.raw-slip-bar');
     const card = rightStackRef.current.querySelector('.rx-card');
+    if (!card) return;
     gsap.fromTo(
-      [slip, card].filter(Boolean),
+      card,
       { y: 10, opacity: 0.4 },
-      { y: 0, opacity: 1, duration: 0.42, stagger: 0.06, ease: 'power2.out', overwrite: true }
+      { y: 0, opacity: 1, duration: 0.42, ease: 'power2.out', overwrite: true }
     );
   }, [activeId]);
 
@@ -57,21 +56,6 @@ export function SolutionSection() {
           </div>
 
           <div ref={rightStackRef} className="solution-right-stack reveal-block">
-            <div className="raw-slip-bar">
-              <div>
-                <div className="raw-slip-meta">
-                  {current.rawHandwriting.clinic} · {current.rawHandwriting.date}
-                </div>
-                <div className="raw-slip-script">
-                  {current.rawHandwriting.line1} — {current.rawHandwriting.line2}
-                </div>
-              </div>
-              <div className="view-link" style={{ borderBottom: 'none', color: 'var(--sage)' }}>
-                <span>Translated</span>
-                <ArrowRight size={14} strokeWidth={2} />
-              </div>
-            </div>
-
             <DigitalPrescriptionCard prescription={current} />
           </div>
         </div>

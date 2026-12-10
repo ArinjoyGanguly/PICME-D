@@ -8,7 +8,6 @@ import { ProblemSection } from './components/ProblemSection';
 import { SolutionSection } from './components/SolutionSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FeaturesSection } from './components/FeaturesSection';
-import { TestimonialsMarquee } from './components/TestimonialsMarquee';
 import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
 
@@ -274,44 +273,6 @@ export default function App() {
         }
       }
 
-      // 5. Why Legibility Matters — Heading unmask + staggered marquee cards
-      const marqueeSec = document.querySelector('.marquee-band');
-      if (marqueeSec) {
-        const heading = marqueeSec.querySelector('.h2-editorial');
-        const cards = marqueeSec.querySelectorAll('.marquee-item');
-
-        if (heading) {
-          gsap.from(heading, {
-            clipPath: 'inset(0% 0% 100% 0%)',
-            y: 22,
-            opacity: 0,
-            duration: 0.8,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: marqueeSec,
-              start: 'top 86%',
-              toggleActions: 'play none none reverse',
-            },
-          });
-        }
-
-        if (cards.length) {
-          gsap.from(cards, {
-            y: 24,
-            opacity: 0,
-            duration: 0.65,
-            stagger: 0.08,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: marqueeSec.querySelector('.marquee-viewport'),
-              start: 'top 86%',
-              toggleActions: 'play none none reverse',
-            },
-          });
-        }
-      }
-
       // 6. Final CTA — Powerful typography-driven entrance + arrow box
       const ctaSec = document.getElementById('early-access');
       if (ctaSec) {
@@ -387,7 +348,6 @@ export default function App() {
         <SolutionSection />
         <HowItWorksSection />
         <FeaturesSection />
-        <TestimonialsMarquee />
         <FinalCTA />
       </main>
 

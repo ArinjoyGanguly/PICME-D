@@ -78,8 +78,8 @@ export function Header({ menuOpen, onToggleMenu }) {
     <header className={`pm-header ${hidden ? 'pm-header--hidden' : ''}`}>
       <div className="pm-header-flexbox">
         <div className="pm-header-left">
-          <a href="#top" className="pm-logo-time" aria-label="PicMed Home">
-            <span className="pm-logotype">PicMed</span>
+          <a href="#top" className="pm-logo-time" aria-label="PicMe-D Home">
+            <span className="pm-logotype">PicMe-D</span>
             <span className="pm-time-location">
               <span>{timeLabel}</span>
               <span className="pm-blink-dot" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function Header({ menuOpen, onToggleMenu }) {
           <a href="#problem" className="pm-h-link">Problem</a>
           <a href="#solution" className="pm-h-link">Schedule Card</a>
           <a href="#early-access" className="pm-h-link">
-            <span>Discover PicMed</span>
+            <span>Discover PicMe-D</span>
             <ArrowUpRight size={12} strokeWidth={2.2} />
           </a>
           <a href="#how-it-works" className="pm-h-link">How It Works</a>
