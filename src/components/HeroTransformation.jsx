@@ -7,6 +7,7 @@ import { DEMO_PRESCRIPTIONS } from '../data/picmedData';
 import { DigitalPrescriptionCard } from './DigitalPrescriptionCard';
 import { ClipboardAndPen3D } from './ClipboardAndPen3D';
 import { PrescriptionTextCursor } from './PrescriptionTextCursor';
+import { HeroPillStream3D } from './HeroPillStream3D';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,6 +24,7 @@ export function HeroTransformation() {
   const pinRef = useRef(null);
   const videoRef = useRef(null);
   const introRef = useRef(null);
+  const bottleBurstRef = useRef(null);
   const giantTitleRef = useRef(null);
   const microCaptionRef = useRef(null);
   const keepScrollingRef = useRef(null);
@@ -142,6 +144,7 @@ export function HeroTransformation() {
           });
 
           gsap.set(introRef.current, { opacity: 1, y: 0 });
+          if (bottleBurstRef.current) gsap.set(bottleBurstRef.current, { opacity: 1, scale: 1, y: 0 });
           gsap.set(ch2Ref.current, { opacity: 0, y: 28 });
           gsap.set(ch3Ref.current, { opacity: 0, y: 28 });
           gsap.set(ch4TitleRef.current, { opacity: 0, y: 36 });
@@ -220,8 +223,11 @@ export function HeroTransformation() {
           });
 
           // Editorial chapter text cross-fades
-          tl.to(introRef.current, { opacity: 0, y: -36, duration: 0.1, ease: 'power2.in' }, 0.06)
-            .to(ch2Ref.current, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.24)
+          tl.to(introRef.current, { opacity: 0, y: -36, duration: 0.1, ease: 'power2.in' }, 0.06);
+          if (bottleBurstRef.current) {
+            tl.to(bottleBurstRef.current, { opacity: 0, scale: 0.9, y: -28, duration: 0.085, ease: 'power2.in' }, 0.03);
+          }
+          tl.to(ch2Ref.current, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.24)
             .to(ch2Ref.current, { opacity: 0, y: -24, duration: 0.09, ease: 'power2.in' }, 0.54)
             .to(ch3Ref.current, { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' }, 0.63)
             .to(ch3Ref.current, { opacity: 0, y: -24, duration: 0.08, ease: 'power2.in' }, 0.80)
@@ -680,6 +686,13 @@ export function HeroTransformation() {
           />
         )}
         <div ref={vignetteRef} className="hero-vignette" aria-hidden="true" />
+
+        {/* Chapter 1: Interactive diagonal 3D medicinal pill stream in background */}
+        {!reducedMotion && (
+          <div ref={bottleBurstRef} className="hero-bottle-burst-wrap" aria-hidden="true">
+            <HeroPillStream3D />
+          </div>
+        )}
 
         {/* Chapter 1: Monolith-scale intro */}
         {!reducedMotion && (

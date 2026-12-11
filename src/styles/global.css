@@ -401,6 +401,20 @@ svg {
 }
 
 /* Giant Monolith-scale Title Layer */
+.hero-bottle-burst-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.hero-bottle-burst-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .hero-chapter-intro {
   position: absolute;
   inset: 0;
@@ -408,7 +422,7 @@ svg {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  z-index: 3;
+  z-index: 5;
   pointer-events: none;
 }
 
