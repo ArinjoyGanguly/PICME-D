@@ -10,19 +10,51 @@ import { HowItWorksSection } from './components/HowItWorksSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
+import { AuthModal } from './components/AuthModal';
+import { supabase } from './lib/supabase';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authUser, setAuthUser] = useState(null);
   const appRef = useRef(null);
 
   useEffect(() => {
-    document.documentElement.style.overflow = menuOpen ? 'hidden' : '';
+    if (!supabase) return undefined;
+    const isOAuthCallback =
+      window.location.search.includes('code=') ||
+      window.location.hash.includes('access_token=');
+
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data?.session?.user || null;
+      setAuthUser(user);
+      if (isOAuthCallback && user) {
+        setAuthOpen(true);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      const user = session?.user || null;
+      setAuthUser(user);
+      if (event === 'SIGNED_IN' && isOAuthCallback && user) {
+        setAuthOpen(true);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = menuOpen || authOpen ? 'hidden' : '';
     return () => {
       document.documentElement.style.overflow = '';
     };
-  }, [menuOpen]);
+  }, [menuOpen, authOpen]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -348,10 +380,16 @@ export default function App() {
         <SolutionSection />
         <HowItWorksSection />
         <FeaturesSection />
-        <FinalCTA />
+        <FinalCTA onOpenAuth={() => setAuthOpen(true)} />
       </main>
 
       <Footer />
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        user={authUser}
+        onUserChange={setAuthUser}
+      />
     </div>
   );
 }

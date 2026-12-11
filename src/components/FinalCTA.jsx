@@ -1,17 +1,22 @@
 import { ArrowUpRight } from 'lucide-react';
 
-export function FinalCTA() {
+export function FinalCTA({ onOpenAuth }) {
   return (
     <section id="early-access" className="be-banner">
-      <a href="#footer-subscribe" className="be-flexbox" aria-label="Discover PicMe-D early access">
-        <div className="be-text-wrap">
+      <div className="be-flexbox">
+        <a href="#footer-subscribe" className="be-text-wrap" aria-label="Discover PicMe-D early access">
           <span className="be-giant">Discover</span>
           <span className="be-giant" style={{ color: 'var(--sage)' }}>PicMe-D</span>
-        </div>
-        <div className="be-arrow-box" aria-hidden="true">
+        </a>
+        <button
+          type="button"
+          className="be-arrow-box"
+          onClick={onOpenAuth}
+          aria-label="Open PicMe-D Login or Sign Up"
+        >
           <ArrowUpRight size={42} strokeWidth={2} className="be-arrow-svg" />
-        </div>
-      </a>
+        </button>
+      </div>
     </section>
   );
 }
